@@ -1,0 +1,54 @@
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="row justify-content-center my-5">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-lg border-0">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <h1 class="h3 text-primary fw-bold">🔐 Login</h1>
+                    <p class="text-muted">Enter your credentials to access your account</p>
+                </div>
+
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <strong>❌ Error:</strong> @ViewBag.Error
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+
+                <form method="post" asp-action="Login" class="needs-validation">
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-bold">📧 Email Address</label>
+                        <input type="email" class="form-control form-control-lg" id="email" name="email" placeholder="your@email.com" required>
+                        <div class="form-text">We'll never share your email with anyone else.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="password" class="form-label fw-bold">🔑 Password</label>
+                        <input type="password" class="form-control form-control-lg" id="password" name="password" placeholder="Enter your password" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold">Login to Your Account</button>
+                </form>
+
+                <hr class="my-4">
+
+                <div class="text-center">
+                    <p class="mb-0">
+                        <span class="text-muted">Don't have an account?</span>
+                        <a href="@Url.Action("Register", "Account")" class="btn btn-light btn-sm ms-2 fw-bold">✨ Sign Up Here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <small class="text-muted">
+                For demo: Email: <code>sales@acme.com</code> | Password: <code>password</code>
+            </small>
+        </div>
+    </div>
+</div>

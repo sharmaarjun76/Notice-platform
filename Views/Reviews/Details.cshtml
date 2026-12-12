@@ -1,0 +1,91 @@
+@model RiskReview
+@{
+    ViewData["Title"] = Model.Title;
+    bool emp = User.IsInRole("Employee");
+}
+<h2>@Model.Title</h2>
+<p>@Model.Description</p>
+<p class="text-muted">Created by @Model.Creator?.FullName on @Model.CreatedDate.ToString("dd MMM yyyy")</p>
+@if (emp)
+{
+    <a class="btn btn-outline-secondary btn-sm" asp-controller="Notices" asp-action="Index">+ Find more notices</a>
+    <a class="btn btn-outline-dark btn-sm" asp-action="Report" asp-route-id="@Model.ReviewId">Generate report</a>
+}
+<hr />
+@if (!Model.ReviewNotices.Any())
+{
+    <p class="text-muted">No notices selected yet.</p>
+}
+@foreach (var rn in Model.ReviewNotices)
+{
+    <div class="card mb-3">
+        <div class="card-header">
+            <strong>@rn.Notice!.Title</strong>
+            <span class="badge bg-danger">@rn.Notice.RiskLevel</span>
+            <span class="badge bg-secondary">@rn.Notice.NoticeType</span>
+        </div>
+        <div class="card-body">
+            <p class="mb-1"><b>Ref:</b> @rn.Notice.ReferenceNumber | <b>Device:</b> @rn.Notice.DeviceName | <b>Manufacturer:</b> @rn.Notice.Manufacturer | <b>Issued:</b> @rn.Notice.DateIssued?.ToString("dd MMM yyyy")</p>
+            <p class="mb-1"><b>Description:</b> @rn.Notice.Description</p>
+            <p><b>Action required:</b> @rn.Notice.ActionRequired</p>
+
+            @if (emp)
+            {
+                <form asp-action="UpdateNotice" method="post" class="row g-2 mb-2">
+                    <input type="hidden" name="reviewId" value="@rn.ReviewId" /><input type="hidden" name="noticeId" value="@rn.NoticeId" />
+                    <div class="col-md-2">
+                        <select name="relevance" class="form-select">
+                            <option selected="@(rn.Relevance == "High")">High</option>
+                            <option selected="@(rn.Relevance == "Medium")">Medium</option>
+                            <option selected="@(rn.Relevance == "Low")">Low</option>
+                        </select>
+                    </div>
+                    <div class="col-md-8"><textarea name="finding" class="form-control" rows="2" placeholder="Your finding / notes">@rn.Finding</textarea></div>
+                    <div class="col-md-2"><button class="btn btn-primary btn-sm">Save</button></div>
+                </form>
+                <form asp-action="RemoveNotice" method="post" class="mb-3">
+                    <input type="hidden" name="reviewId" value="@rn.ReviewId" /><input type="hidden" name="noticeId" value="@rn.NoticeId" />
+                    <button class="btn btn-outline-danger btn-sm">Remove from review</button>
+                </form>
+            }
+            else
+            {
+                <p><b>Relevance:</b> @rn.Relevance</p>
+                <p><b>Finding:</b> @rn.Finding</p>
+            }
+
+            <h6>Comments</h6>
+            @foreach (var c in rn.Comments.OrderBy(c => c.CreatedDate))
+            {
+                <div class="border-start border-3 ps-2 mb-2">
+                    <small class="text-muted">@c.User?.FullName - @c.CreatedDate.ToString("dd MMM yyyy HH:mm")</small><br />@c.CommentText
+                </div>
+            }
+            <form asp-action="AddComment" method="post" class="d-flex gap-2">
+                <input type="hidden" name="reviewId" value="@rn.ReviewId" /><input type="hidden" name="noticeId" value="@rn.NoticeId" />
+                <input name="commentText" class="form-control" placeholder="Add a comment..." required />
+                <button class="btn btn-sm btn-primary">Post</button>
+            </form>
+        </div>
+    </div>
+}
+
+@if (emp)
+{
+    <div class="card">
+        <div class="card-body">
+            <h5>Share with a customer</h5>
+            <form asp-action="Share" method="post" class="d-flex gap-2 mb-2" style="max-width:500px">
+                <input type="hidden" name="reviewId" value="@Model.ReviewId" />
+                <select name="customerId" class="form-select">
+                    @foreach (var u in (List<User>)ViewBag.Customers)
+                    {
+                        <option value="@u.UserId">@u.FullName (@u.CompanyName)</option>
+                    }
+                </select>
+                <button class="btn btn-success">Share</button>
+            </form>
+            <small>Currently shared with: @(Model.Shares.Any() ? string.Join(", ", Model.Shares.Select(s => s.Customer?.FullName)) : "nobody")</small>
+        </div>
+    </div>
+}

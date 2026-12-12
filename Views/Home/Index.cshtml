@@ -1,0 +1,149 @@
+@model List<Notice>
+
+@{
+    ViewData["Title"] = "Home - Medical Device Notices";
+}
+
+<div class="row mb-5">
+    <div class="col-md-12">
+        <div class="card bg-primary text-white shadow-lg border-0">
+            <div class="card-body p-5">
+                <h1 class="display-5 fw-bold mb-3">🛡️ ANDtr Medical Device Notices</h1>
+                <p class="lead mb-0">Stay updated with latest safety notices and risk assessments for medical devices. Access comprehensive risk reviews and device notifications.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!User.Identity?.IsAuthenticated ?? false)
+{
+    <div class="row mb-5">
+        <div class="col-md-12">
+            <div class="alert alert-info alert-dismissible fade show" role="alert">
+                <strong>ℹ️ Welcome!</strong> 
+                <a href="@Url.Action("Register", "Account")" class="alert-link">Sign up</a> or 
+                <a href="@Url.Action("Login", "Account")" class="alert-link">login</a> to access more features and create your risk reviews.
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="h4 fw-bold mb-4">📋 Latest Medical Device Notices</h2>
+    </div>
+</div>
+
+@if (Model != null && Model.Count > 0)
+{
+    <div class="row">
+        @foreach (var notice in Model.Take(6))
+        {
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 shadow-sm border-0 transition-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title fw-bold text-primary">@notice.Title</h5>
+                            @if (!string.IsNullOrWhiteSpace(notice.RiskLevel))
+                            {
+                                <span class="badge @GetRiskBadgeClass(notice.RiskLevel)">@notice.RiskLevel</span>
+                            }
+                        </div>
+
+                        <p class="card-text text-muted mb-2">
+                            <small>📌 <strong>Ref:</strong> @notice.ReferenceNumber</small>
+                        </p>
+
+                        @if (!string.IsNullOrWhiteSpace(notice.DeviceName))
+                        {
+                            <p class="card-text mb-2">
+                                <small><strong>🔧 Device:</strong> @notice.DeviceName</small>
+                            </p>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(notice.Manufacturer))
+                        {
+                            <p class="card-text mb-2">
+                                <small><strong>🏭 Manufacturer:</strong> @notice.Manufacturer</small>
+                            </p>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(notice.Description))
+                        {
+                            <p class="card-text mb-3">
+                                <small class="text-secondary">@(notice.Description.Length > 100 ? notice.Description.Substring(0, 100) + "..." : notice.Description)</small>
+                            </p>
+                        }
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                📅 @notice.DateIssued?.ToString("MMM dd, yyyy") ?? "N/A"
+                            </small>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-light border-top-0">
+                        @if (!string.IsNullOrEmpty(notice.SourceUrl))
+                        {
+                            <a href="@notice.SourceUrl" class="btn btn-sm btn-primary w-100" target="_blank">
+                                📄 View Full Details
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (Model.Count > 6)
+    {
+        <div class="row">
+            <div class="col-md-12 text-center mt-4">
+                <p class="text-muted">Showing 6 of @Model.Count notices</p>
+                @if (User.IsInRole("Employee"))
+                {
+                    <a href="@Url.Action("Index", "Notices")" class="btn btn-primary">
+                        🔍 View All Notices with Search
+                    </a>
+                }
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="alert alert-warning" role="alert">
+                <h4 class="alert-heading">⚠️ No Notices Available</h4>
+                <p>There are currently no medical device notices in the system. Please check back later.</p>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    .transition-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .transition-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.15) !important;
+    }
+</style>
+
+@functions{
+    private string GetRiskBadgeClass(string riskLevel)
+    {
+        return riskLevel?.ToLower() switch
+        {
+            "critical" => "bg-danger",
+            "high" => "bg-danger",
+            "medium" => "bg-warning",
+            "warning" => "bg-warning",
+            "low" => "bg-info",
+            _ => "bg-secondary"
+        };
+    }
+}

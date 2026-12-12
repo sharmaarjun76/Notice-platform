@@ -1,0 +1,32 @@
+﻿@model User
+@{
+    ViewData["Title"] = "Profile Settings";
+}
+<h2>Profile Settings</h2>
+@if (TempData["ProfileMsg"] != null)
+{
+    <div class="alert alert-success">@TempData["ProfileMsg"]</div>
+}
+<form asp-action="Profile" method="post" style="max-width:450px">
+    <div class="mb-3">
+        <label class="form-label">Email (cannot be changed)</label>
+        <input class="form-control" value="@Model.Email" disabled />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Role</label>
+        <input class="form-control" value="@Model.Role?.RoleName" disabled />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Full name</label>
+        <input name="fullName" class="form-control" value="@Model.FullName" required maxlength="100" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Company</label>
+        <input name="company" class="form-control" value="@Model.CompanyName" maxlength="150" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">New password (leave blank to keep current)</label>
+        <input name="newPassword" type="password" class="form-control" minlength="6" />
+    </div>
+    <button class="btn btn-primary">Save changes</button>
+</form>

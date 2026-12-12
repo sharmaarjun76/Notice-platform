@@ -1,0 +1,68 @@
+@model List<Notice>
+@{
+    ViewData["Title"] = "Search Notices";
+    var reviews = (List<RiskReview>)ViewBag.Reviews;
+}
+<h2>Search Safety &amp; Recall Notices</h2>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4"><input name="q" value="@ViewBag.Q" class="form-control" placeholder="e.g. infusion pump battery" /></div>
+    <div class="col-md-2">
+        <select name="type" class="form-select">
+            <option value="">All types</option>
+            @foreach (var t in (List<string>)ViewBag.Types)
+            {
+                <option value="@t" selected="@(t == (string?)ViewBag.Type)">@t</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select name="risk" class="form-select">
+            <option value="">All risk levels</option>
+            @foreach (var t in (List<string>)ViewBag.Risks)
+            {
+                <option value="@t" selected="@(t == (string?)ViewBag.Risk)">@t</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2"><input name="country" value="@ViewBag.Country" class="form-control" placeholder="Country" /></div>
+    <div class="col-md-2"><button class="btn btn-primary w-100">Search</button></div>
+</form>
+
+<p class="text-muted">@Model.Count result(s), ranked by relevance.</p>
+@if (!reviews.Any())
+{
+    <div class="alert alert-info">Create a <a asp-controller="Reviews" asp-action="Create">risk review</a> first so you can add notices to it.</div>
+}
+
+<table class="table table-striped align-middle">
+    <thead><tr><th>Ref</th><th>Title</th><th>Device</th><th>Manufacturer</th><th>Type</th><th>Risk</th><th>Issued</th><th>Add to review</th></tr></thead>
+    <tbody>
+        @foreach (var n in Model)
+        {
+            <tr>
+                <td>@n.ReferenceNumber</td>
+                <td><a asp-action="Details" asp-route-id="@n.NoticeId">@n.Title</a></td>
+                <td>@n.DeviceName</td>
+                <td>@n.Manufacturer</td>
+                <td>@n.NoticeType</td>
+                <td>@n.RiskLevel</td>
+                <td>@n.DateIssued?.ToString("dd MMM yyyy")</td>
+                <td>
+                    @if (reviews.Any())
+                    {
+                        <form asp-controller="Reviews" asp-action="AddNotice" method="post" class="d-flex gap-1">
+                            <input type="hidden" name="noticeId" value="@n.NoticeId" />
+                            <select name="reviewId" class="form-select form-select-sm">
+                                @foreach (var r in reviews)
+                                {
+                                    <option value="@r.ReviewId">@r.Title</option>
+                                }
+                            </select>
+                            <button class="btn btn-sm btn-success">Add</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,28 @@
+@model RiskReview
+@{
+    ViewData["Title"] = "Report - " + Model.Title;
+}
+<button class="btn btn-primary d-print-none mb-3" onclick="window.print()">Print / Save as PDF</button>
+<h1>Risk Review Report</h1>
+<h3>@Model.Title</h3>
+<p>@Model.Description</p>
+<p>Prepared by @Model.Creator?.FullName | Generated @DateTime.Now.ToString("dd MMM yyyy HH:mm") | Shared with: @(Model.Shares.Any() ? string.Join(", ", Model.Shares.Select(s => s.Customer?.FullName)) : "nobody")</p>
+<hr />
+@foreach (var rn in Model.ReviewNotices.OrderBy(x => x.Relevance == "High" ? 0 : x.Relevance == "Medium" ? 1 : 2))
+{
+    <div class="mb-4" style="page-break-inside:avoid">
+        <h5>@rn.Notice!.Title <small class="text-muted">(@rn.Notice.ReferenceNumber)</small></h5>
+        <p class="mb-1"><b>Device:</b> @rn.Notice.DeviceName | <b>Manufacturer:</b> @rn.Notice.Manufacturer | <b>Risk:</b> @rn.Notice.RiskLevel | <b>Relevance:</b> @rn.Relevance</p>
+        <p class="mb-1"><b>Description:</b> @rn.Notice.Description</p>
+        <p class="mb-1"><b>Action required:</b> @rn.Notice.ActionRequired</p>
+        <p class="mb-1"><b>Finding:</b> @rn.Finding</p>
+        @if (rn.Comments.Any())
+        {
+            <p class="mb-0"><b>Comments:</b></p>
+            <ul>@foreach (var c in rn.Comments.OrderBy(c => c.CreatedDate)) {
+                <li>@c.User?.FullName: @c.CommentText</li>
+            }
+        </ul>
+    }
+</div>
+}
